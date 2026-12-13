@@ -6,7 +6,13 @@ shows the hours Nappr misses, and hands each hotel a one-page sheet of its own d
 Built at EEG/HACK (NYU, December 11-13, 2026) with and for Jared Lerner, Founder & ZzZEO of
 [Nappr](https://nappr.io), which books hotel rooms by the hour.
 
-**Live demo:** https://daybook-hours.netlify.app (public listings only)
+**Live site:** https://daybook-nappr.netlify.app/ (the Nappr team workspace, hosted by a teammate; sign-in is by invitation).
+
+**About this repository.** The live site runs the team's private working repository. This repository is the same
+application with the sensitive corporate information taken out: Nappr's private inventory and partner details, hotel
+staff contact details (placeholder people are used instead), the supplier behind each Nappr hotel, and saved copies
+of other sites' pages. Everything else, the crawl, hotel matching, scoring, the market clock, the day sheet, Lucy and
+the interface, is the code the live site runs. The bundled dataset here has the same numbers, ranks and hours.
 
 Jared's hope for the project: tools that help Nappr find hotels it does not carry yet, sign more hotels directly and
 decide where to expand from data rather than guesswork.
@@ -334,7 +340,7 @@ site's public New York listing page under the file names listed in `scripts/craw
 
 Daybook was built at EEG/HACK (NYU) on December 11 to 13, 2026 by a team of four. The working repository stays
 private, because its early history contains the client's private details and hotel staff contact details. This
-repository starts from a single commit of the cleaned code. The private history has about 170 commits and 25 merged
+repository starts from a single commit of the cleaned code, which is why it has no earlier history. The private history has about 170 commits and 25 merged
 pull requests.
 
 ## Tracks
