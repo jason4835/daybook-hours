@@ -6,7 +6,7 @@ shows the hours Nappr misses, and hands each hotel a one-page sheet of its own d
 Built at EEG/HACK (NYU, December 11-13, 2026) with and for Jared Lerner, Founder & ZzZEO of
 [Nappr](https://nappr.io), which books hotel rooms by the hour.
 
-**Live site:** https://daybook-nappr.netlify.app/ (the Nappr team workspace, hosted by a teammate; sign-in is by invitation).
+**Live site:** https://daybook-nappr.netlify.app/ (hosted by a teammate; open it as a guest, no sign-in needed. Signing in is only for Nappr team members, who also see the private data).
 
 **About this repository.** The live site runs the team's private working repository. This repository is the same
 application with the sensitive corporate information taken out: Nappr's private inventory and partner details, hotel
