@@ -1,0 +1,2 @@
+# Saved public pages: parsers are tested against their exact bytes, so git must never convert line endings.
+fixtures/** -text

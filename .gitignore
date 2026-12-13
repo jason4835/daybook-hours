@@ -1,0 +1,27 @@
+# Secrets and private client data: never commit, never deploy
+.env
+.env.*
+!.env.example
+private-data/
+
+# Local state and build output
+node_modules/
+dist/
+coverage/
+.netlify/
+.local-store/
+*.log
+.DS_Store
+
+# Large vendor docs kept locally for reference only
+reference/
+
+# Internal working notes. Kept local.
+SPEC*.md
+
+# Local editor and agent settings
+.claude/settings.local.json
+design-options/
+
+# Agent skills installed locally for development (third-party reference material)
+.claude/skills/

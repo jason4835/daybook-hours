@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "daybook",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 5173
+    },
+    {
+      "name": "daybook-demo",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--config", "src/dev/vite.mock.config.ts", "--port", "5176", "--strictPort", "--bypass-lock"],
+      "port": 5176
+    }
+  ]
+}

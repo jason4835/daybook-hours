@@ -1,0 +1,49 @@
+/*
+ * The app's one view transition: "Open sheet" grows the lead pane's compact strip into the day sheet's full strip
+ * (DaySheetCard -> SheetPreview, transition type "to-sheet"). React sets the class `sheet-strip-morph` on the pair.
+ */
+
+/*
+ * The strip roughly triples in height (about 70px to 200px) and changes width, so cross-fading the two raster
+ * snapshots would stretch the small one into a smear. Instead the old snapshot is hidden and the new strip is shown
+ * at its real size, pinned top left and clipped by the group, which grows from the compact box to the full one.
+ */
+::view-transition-group(.sheet-strip-morph) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  /* The strip's own background is transparent; without a backing it would mix with the text it passes over. */
+  background: var(--color-surface);
+  border-radius: 6px;
+  overflow: clip;
+}
+::view-transition-old(.sheet-strip-morph) {
+  display: none;
+}
+::view-transition-new(.sheet-strip-morph) {
+  animation: none;
+  height: 100%;
+  overflow: clip;
+  object-fit: none;
+  object-position: left top;
+}
+
+/*
+ * No root cross-fade: the rest of the page swaps at once while the strip moves. The root's new image is a live
+ * capture, so nothing behind the strip freezes or fades (the phone header's backdrop blur would flash otherwise).
+ */
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* The app's reduced-motion rule does not reach these pseudo-elements: make the change instant here too. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

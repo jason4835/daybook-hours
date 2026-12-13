@@ -1,0 +1,816 @@
+/* Scan only the app source (fixtures/ hold captured third-party HTML full of class names). */
+@import "tailwindcss" source("../src");
+
+/*
+ * Daybook tokens. Nappr family: ink, paper, hairlines, one Nappr blue, daylight amber for time of day.
+ * Type: Archivo (variable weight and width). Body text at normal width; .font-display headings at 85% width, 600.
+ * One Nappr blue: #0D79B3, Nappr's sky (#11A5EA) deepened until it carries white text. The accent (--color-sky) is
+ * the same blue, so "Nappr" and "act here" never disagree; --color-sky-ink is its text and pressed shade and
+ * --color-sky-wash / --color-sky-line its tints. Nothing else in the app is a saturated blue.
+ * Contrast notes (WCAG 2.x relative luminance): muted on paper 5.2:1, faint on paper 4.8:1 (4.6:1 on hover and
+ * sky-wash), sky-ink on white 6.9:1 (6.3:1 on sky-wash), white on sky 4.8:1, white on sky-ink 6.9:1, sky on white
+ * 4.8:1 and on paper 4.5:1 (focus ring), field on white 3.3:1 (form field borders), amber-ink on white 5.4:1.
+ * Text on sky is always white (ink on sky is only 3.7:1). Sky is not used for text on light surfaces; sky-ink is.
+ */
+@theme static {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-ink: #0c1a2b;
+  --color-ink-2: #2a3a4e;
+  --color-muted: #5a6b7f;
+  --color-faint: var(--color-muted);
+  --color-line: #e3eaf2;
+  --color-line-strong: #cbd6e2;
+  --color-field: #7f8fa2;
+  --color-paper: #f6f9fc;
+  --color-surface: #ffffff;
+  --color-hover: #eef3f8;
+
+  --color-sky: #0d79b3;
+  --color-sky-ink: #095f8c;
+  --color-sky-wash: #e8f6fd;
+  --color-sky-line: #b5e1f7;
+
+  --color-amber: #f2a33a;
+  --color-amber-ink: #9a5b0b;
+  --color-amber-wash: #fef4e6;
+
+  --color-good: #167a4d;
+  --color-good-wash: #e7f4ec;
+  --color-bad: #b42318;
+  --color-bad-wash: #fdeceA;
+  --color-warn: #9a5b0b;
+  --color-warn-wash: #fef4e6;
+
+  --radius-card: 10px;
+}
+
+/* Tokens only referenced from inline styles, so they must exist even when no utility uses them. */
+:root {
+  /*
+   * Day-strip bars. Every bar is at least 3:1 against the paper track (WCAG 1.4.11), and its label text at least
+   * 4.5:1 on the bar. Nappr is the only blue. Competitors are muted, low-chroma hues so they can be told apart in
+   * legends without a rainbow (rows are labelled too). Bar on paper / label on bar:
+   *   nappr 4.5 / white 4.8, dayuse (ink) 16.6 / white 17.5, hotelsbyday (pine) 5.9 / white 6.2,
+   *   byhours (plum) 6.9 / white 7.3, daybreak (olive) 5.4 / white 5.8, resortpass (warm grey) 3.2 / ink 5.2.
+   *   Direct is drawn striped with an outline in its own colour.
+   */
+  --color-p-nappr: #0d79b3;
+  --color-p-dayuse: #0c1a2b;
+  --color-p-hotelsbyday: #1f7a4d;
+  --color-p-byhours: #6b4a7a;
+  --color-p-daybreak: #b4532f;
+  --color-p-resortpass: #958a7a;
+  --color-p-direct: #2a3a4e;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    /* Scrolling into view (focus, j/k) stops above the hosting badge in the bottom-right corner. */
+    scroll-padding-bottom: 96px;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  /* Overscrolling a pane vertically with a trackpad or mouse does not bounce the whole app; the horizontal axis is left
+     alone so a two-finger swipe still goes Back and Forward (Chrome and Edge on macOS). Touch keeps pull-to-refresh. */
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior-y: none;
+    }
+  }
+  /* No grey flash on tap in iOS Safari, and no double-tap zoom delay on controls. */
+  a,
+  button,
+  [role="tab"],
+  [role="radio"],
+  summary {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  ::selection {
+    background: var(--color-sky-wash);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .font-display {
+    font-family: var(--font-display);
+    font-stretch: 85%;
+    letter-spacing: -0.005em;
+  }
+  /* The heading weight at zero specificity, so a weight class (on small secondary text) can still lighten it. */
+  :where(.font-display) {
+    font-weight: 600;
+  }
+  .hairline {
+    border-color: var(--color-line);
+  }
+  /* Links are ink with an underline; blue is kept for Nappr and for "act here". */
+  .link {
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    color: var(--color-ink);
+    text-decoration-color: currentColor;
+  }
+  .striped {
+    background-image: repeating-linear-gradient(
+      135deg,
+      currentColor 0 2px,
+      transparent 2px 5px
+    );
+  }
+}
+
+/* Skeleton shimmer */
+.skeleton {
+  background: linear-gradient(90deg, #edf2f7 0%, #f5f8fb 50%, #edf2f7 100%);
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+  border-radius: 6px;
+}
+@keyframes skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.fade-in {
+  animation: fade-in 180ms var(--ease-out-soft);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Content replacing its skeleton: the fade-in above, staggered by --i (0, 1, 2…) and hidden until its turn. */
+.reveal {
+  animation: fade-in 220ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+/* Sidebar "G then L": the face under the row rolls up into view about the cube's centre (half the hint's height
+   behind it), slower in than out. */
+.nav-keys {
+  transform-origin: 50% 50% -10px;
+  transform: rotateX(-90deg);
+  opacity: 0;
+  backface-visibility: hidden;
+  transition: transform 90ms ease-in, opacity 90ms ease-in;
+}
+.group:hover .nav-keys {
+  transform: rotateX(0deg);
+  opacity: 1;
+  transition: transform 320ms var(--ease-out-soft), opacity 200ms ease-out;
+}
+/* Words of an answer arriving now: one after another, each sweeping in from its left edge (Lucy's Reveal). */
+.word-in {
+  display: inline-block;
+  animation: word-in 260ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+@keyframes word-in {
+  from {
+    opacity: 0.15;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/*
+ * Things that open on a press grow from where it was pressed (pressOrigin.ts sets --press-x / --press-y). A dialog is
+ * centred, so its origin is the press point measured from the middle of the screen; a menu uses the point Radix
+ * anchors it to; a disclosure and an inline card open from their top-left. Opacity and scale only, short, one easing.
+ */
+@keyframes open-from-press {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+[role="dialog"][data-state="open"] {
+  transform-origin: calc(50% + (var(--press-x, 50vw) - 50vw)) calc(50% + (var(--press-y, 50dvh) - 50dvh));
+  animation: open-from-press 200ms var(--ease-out-soft);
+}
+[data-radix-menu-content][data-state="open"],
+[data-radix-popper-content-wrapper] > [data-state="open"]:not([role="tooltip"]) {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-popover-content-transform-origin, top));
+  animation: open-from-press 160ms var(--ease-out-soft);
+}
+.open-in,
+details[open] > :not(summary) {
+  transform-origin: top left;
+  animation: open-from-press 180ms var(--ease-out-soft);
+}
+
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--color-sky);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.pulse-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .word-in {
+    animation: none !important;
+  }
+}
+
+/* cmdk */
+[cmdk-item][data-selected="true"] {
+  background: var(--color-hover);
+}
+[cmdk-group-heading] {
+  padding: 8px 12px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+/* MapLibre popups in the ledger style */
+.maplibregl-popup-content {
+  border-radius: 10px !important;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 4px 16px rgba(12, 26, 43, 0.08) !important;
+  padding: 10px 12px !important;
+  font-family: var(--font-sans);
+}
+
+/* suppliers and navigation */
+.nav-secondary {
+  border-top: 1px solid var(--color-line);
+}
+/* Supplier trace: a real table on wide screens; under 768px each row becomes a stacked card with labelled cells. */
+@media (max-width: 767px) {
+  .sup-table,
+  .sup-table tbody,
+  .sup-table tr,
+  .sup-table th,
+  .sup-table td {
+    display: block;
+    width: 100%;
+  }
+  .sup-table {
+    min-width: 0 !important;
+  }
+  .sup-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sup-table tbody > tr {
+    padding: 12px 16px;
+  }
+  .sup-table tbody > tr > th,
+  .sup-table tbody > tr > td {
+    padding: 4px 0 !important;
+    text-align: left !important;
+  }
+  .sup-table tbody > tr > td[data-label] {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sup-table tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+}
+
+/* day sheet: strip columns, hatching, the hour picker, and one-page print */
+.ds-strip,
+.ds-sheet {
+  /* Wide enough for the longest site name, DayBreakHotels, which at 88px ran into the chart on a phone. */
+  --ds-label: 108px;
+  --ds-end: 0px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media (min-width: 640px) {
+  .ds-strip[data-size="full"],
+  .ds-sheet {
+    --ds-label: 128px;
+    --ds-end: 136px;
+  }
+}
+.ds-strip[data-size="compact"] {
+  --ds-label: 112px;
+  --ds-end: 0px;
+}
+.ds-col-label {
+  width: var(--ds-label);
+}
+.ds-col-end {
+  width: var(--ds-end);
+}
+.ds-bed {
+  background: var(--color-paper);
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+/* Hours no site sells: diagonal ink hatching, kept in black-and-white print. */
+.ds-hatch {
+  background-color: var(--color-surface);
+  background-image: repeating-linear-gradient(135deg, rgba(12, 26, 43, 0.38) 0 1.25px, transparent 1.25px 6px);
+}
+.ds-bar {
+  z-index: 1;
+}
+/* Neighbours: extra hours solid and full height, shared hours light, this hotel's hours outlined. */
+.ds-n-extra {
+  background: var(--color-ink);
+}
+.ds-n-shared {
+  background: var(--color-line-strong);
+  box-shadow: inset 0 0 0 1px var(--color-muted);
+}
+.ds-n-yours {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink-2);
+}
+/* Hours a hotel offered in a reply: sky boxes with a heavy ink outline, on a lane labelled "Offered". */
+.ds-offered {
+  background: var(--color-sky-wash);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+  z-index: 1;
+}
+/*
+ * The hour picker: blank hour cells; marked cells are sky with an ink rule along the bottom and a white tick (not colour
+ * alone). Below 640 px the day is two rows of nine (6am to 3pm, 3pm to midnight), cells at least 32 x 44 px, each
+ * row labelling every third cell; from 640 px it is one row of eighteen under a shared axis.
+ */
+.ds-pick {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(32px, 1fr));
+  grid-auto-rows: 44px;
+  touch-action: pan-y;
+  background: var(--color-paper);
+  box-shadow: inset 0 0 0 1px var(--color-field);
+}
+@media (min-width: 640px) {
+  .ds-pick {
+    grid-template-columns: repeat(18, minmax(0, 1fr));
+    grid-auto-rows: 48px;
+  }
+}
+.ds-pick-cell {
+  border-left: 1px solid var(--color-line);
+  transition: background-color 150ms var(--ease-out-soft);
+}
+.ds-pick-cell:first-child {
+  border-left: 0;
+}
+.ds-pick-cell.ds-pick-major {
+  border-left-color: var(--color-line-strong);
+}
+@media (max-width: 639.98px) {
+  .ds-pick-cell:nth-child(10) {
+    border-left: 0;
+  }
+  .ds-pick-cell:nth-child(n + 10) {
+    border-top: 1px solid var(--color-line-strong);
+  }
+}
+.ds-pick-label {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .ds-pick-label {
+    display: none;
+  }
+}
+.ds-pick-mark {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateX(-50%);
+  color: var(--color-ink);
+  pointer-events: none;
+}
+.ds-pick-cell:hover {
+  background: var(--color-sky-wash);
+}
+.ds-pick-cell[aria-pressed="true"] {
+  background: var(--color-sky);
+  box-shadow: inset 0 -4px 0 var(--color-ink);
+}
+.ds-pick-cell[aria-pressed="true"] .ds-pick-label,
+.ds-pick-cell[aria-pressed="true"] .ds-pick-mark {
+  color: #fff;
+}
+.ds-pick-cell:focus-visible {
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+.ds-pick-cell[aria-pressed="true"]:focus-visible {
+  outline-color: var(--color-ink);
+}
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  body:has(.ds-print-root) {
+    background: #fff !important;
+  }
+  /* Show only the sheet: hide everything that neither is the sheet nor contains it... */
+  body:has(.ds-print-root) :not(:has(.ds-print-root)):not(.ds-print-root):not(.ds-print-root *) {
+    display: none !important;
+  }
+  /* ...and flatten the app's layout around it so it starts at the top left of the page. */
+  body:has(.ds-print-root) :has(.ds-print-root) {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: none !important;
+    transform: none !important;
+  }
+  .ds-no-print {
+    display: none !important;
+  }
+  .ds-print-root {
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  .ds-avoid-break,
+  .ds-strip {
+    break-inside: avoid;
+  }
+  .ds-print-root a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+  .ds-hatch {
+    background-image: repeating-linear-gradient(135deg, #555 0 1px, transparent 1px 5px);
+  }
+}
+
+/* market clock
+ * Contrast (WCAG 1.4.11, against the paper track): market top edge (ink-2 #2a3a4e) 11:1, Nappr fill #0d79b3
+ * 4.5:1, Nappr top edge #095f8c 6.6:1, brush band edges #095f8c 6.6:1. Market and Nappr also differ by texture
+ * (hatched vs solid).
+ */
+.mc {
+  --mc-label: 148px;
+}
+.mc-sm {
+  /* Wide enough for "New York area" at 13px without truncating. */
+  --mc-label: 104px;
+}
+.mc-scroll {
+  overflow-x: auto;
+  /* Without this the axis labels, half a pixel past the box, make the strip scroll up and down. */
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+.mc-group {
+  min-width: 300px;
+}
+.mc-sm .mc-group {
+  min-width: 260px;
+}
+.mc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.mc-label-spacer {
+  display: none;
+}
+.mc-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.mc-row-zone {
+  margin-top: 8px;
+}
+.mc-group-label {
+  margin-top: 16px;
+}
+.mc-zones > .mc-group-label:first-child {
+  margin-top: 10px;
+}
+@media (min-width: 640px) {
+  .mc-row {
+    grid-template-columns: var(--mc-label) minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .mc-label-spacer {
+    display: block;
+  }
+  .mc-label {
+    display: block;
+    margin-bottom: 0;
+    align-self: center;
+  }
+  .mc-row-hero > .mc-label {
+    align-self: start;
+    padding-top: 0;
+    margin-top: -3px;
+  }
+  .mc-row-zone {
+    margin-top: 6px;
+  }
+}
+.mc-sm .mc-row {
+  grid-template-columns: var(--mc-label) minmax(0, 1fr);
+  column-gap: 10px;
+}
+.mc-sm .mc-label-spacer {
+  display: block;
+}
+.mc-sm .mc-label {
+  display: block;
+  align-self: center;
+  margin-bottom: 0;
+}
+.mc-sm .mc-row-sm .font-display {
+  font-size: 14px;
+}
+.mc-table th,
+.mc-table td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--color-line);
+  text-align: right;
+  white-space: nowrap;
+}
+.mc-table thead th {
+  font-weight: 500;
+  color: var(--color-muted);
+}
+.mc-table th[scope="row"] {
+  text-align: left;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.mc-track {
+  border-radius: 4px;
+  background-color: var(--color-paper);
+  /* Hour grid in the day strip's geometry: a hairline every hour, a stronger one every three. */
+  background-image:
+    linear-gradient(to right, var(--color-line-strong) 1px, transparent 1px),
+    linear-gradient(to right, var(--color-line) 1px, transparent 1px);
+  background-size:
+    calc(100% / 6) 100%,
+    calc(100% / 18) 100%;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mc-track-empty {
+  cursor: default;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+.mc-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+.mc-hatch-bg {
+  fill: #e9eef4;
+}
+.mc-hatch-line {
+  stroke: #9aa7b7;
+  stroke-width: 1.2;
+}
+.mc-market-edge {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1;
+}
+.mc-nappr {
+  fill: var(--color-p-nappr);
+}
+.mc-nappr-edge {
+  fill: none;
+  stroke: var(--color-sky-ink);
+  stroke-width: 1.5;
+}
+.mc-reveal {
+  animation: mc-reveal 720ms var(--ease-out-soft) both;
+}
+@keyframes mc-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.mc-column,
+.mc-band,
+.mc-band-frame,
+.mc-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.mc-column {
+  background: rgba(12, 26, 43, 0.045);
+}
+.mc-column-strong {
+  background: rgba(12, 26, 43, 0.085);
+}
+.mc-band {
+  background: rgba(17, 165, 234, 0.16);
+  transition:
+    left 160ms var(--ease-out-soft),
+    width 160ms var(--ease-out-soft);
+}
+.mc-band-pending {
+  background: rgba(17, 165, 234, 0.1);
+  transition: none;
+}
+.mc-band-frame {
+  border-left: 1.5px solid var(--color-sky-ink);
+  border-right: 1.5px solid var(--color-sky-ink);
+  transition:
+    left 160ms var(--ease-out-soft),
+    width 160ms var(--ease-out-soft);
+}
+.mc-band-frame-pending {
+  border-left-style: dashed;
+  border-right-style: dashed;
+  transition: none;
+}
+.mc-cursor {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--color-sky-ink);
+}
+/* The two peaks printed on the hero row (MarketClock peakLabels). */
+.mc-peak {
+  position: absolute;
+  padding: 0 2px;
+  border-radius: 2px;
+  background: var(--color-paper);
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.mc-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.mc-swatch-market {
+  background: repeating-linear-gradient(135deg, #9aa7b7 0 1.2px, #e9eef4 1.2px 3.5px);
+  box-shadow: inset 0 1px 0 var(--color-ink-2);
+}
+.mc-swatch-nappr {
+  background: var(--color-p-nappr);
+  box-shadow: inset 0 1.5px 0 var(--color-sky-ink);
+}
+/* The brushed hours on any day strip. */
+.strip-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background: rgba(17, 165, 234, 0.16);
+  box-shadow:
+    inset 1px 0 0 var(--color-sky-ink),
+    inset -1px 0 0 var(--color-sky-ink);
+}
+/* market clock: hours a hotel offered in a day-sheet reply (dashed outline: neither sold hours nor the brush) */
+.strip-offered {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  border: 1.5px dashed var(--color-good);
+  border-radius: 2px;
+}
+
+/* Touch devices: 16px fields so iOS does not zoom the page when one is focused. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Below 1024px a 101px sticky header sits at the top; scrolling into view stops below it. */
+@media (max-width: 1023.98px) {
+  html {
+    scroll-padding-top: 112px;
+  }
+}
+/* On short screens the header scrolls away with the page (static, see AppShell), so nothing covers the top. */
+@media (max-width: 1023.98px) and (max-height: 480px) {
+  html {
+    scroll-padding-top: 0;
+  }
+}

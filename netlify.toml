@@ -1,0 +1,44 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  # The bundled public dataset the API falls back to when Blobs is empty.
+  # The explicit exclusion keeps the client's private CSVs out of every bundle even if a code path references them.
+  included_files = ["seed/seed.json", "!private-data/**", "!.env", "!.local-store/**"]
+
+# After the build and before anything is published: checks the dataset this deploy ships and fails the build if a
+# guest could read hotel staff details through the API. The result is kept in the deploy's own Blobs store and shown
+# on Runs ("This deploy"). See plugins/deploy-check and scripts/deploy-check.ts.
+[[plugins]]
+  package = "./plugins/deploy-check"
+
+# Edge functions (netlify/edge-functions) declare their paths inline: day-sheet-preview serves /d/:token with the
+# sheet's own link-preview tags and draws its card at /d/:token/card.png.
+
+# Only the crawl opens String's stealth browser, so only it ships playwright-core (which just connects to the
+# remote browser over CDP). Every other function stays small and never loads it.
+[functions."crawl-background"]
+  external_node_modules = ["playwright-core"]
+
+# Single-page app: every non-API, non-asset path serves index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
